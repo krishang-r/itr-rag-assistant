@@ -1,0 +1,17 @@
+[
+  {
+    "question": "What is the due date for filing an income tax return for an individual not subject to audit?",
+    "reference_answer": "31 July of the assessment year.",
+    "expected_source": null
+  },
+  {
+    "question": "Which ITR form should a salaried individual with one house property and total income under 50 lakh use?",
+    "reference_answer": "ITR-1 (Sahaj).",
+    "expected_source": null
+  },
+  {
+    "question": "What is the penalty for filing a return after the due date?",
+    "reference_answer": "A late filing fee under section 234F, up to 5,000 rupees (1,000 rupees if total income is under 5 lakh).",
+    "expected_source": null
+  }
+]
