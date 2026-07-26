@@ -5,4 +5,12 @@ __pycache__/
 data/raw_pdfs/*.pdf
 data/processed/*
 !data/processed/.gitkeep
+
+# Scraped source material — not redistributed; sources.md carries the URLs
+# and access dates, and `python -m src.scrape` regenerates both dirs.
+data/raw_html/*
+!data/raw_html/.gitkeep
+data/raw_text/*
+!data/raw_text/.gitkeep
 eval/results.json
+storyline.md

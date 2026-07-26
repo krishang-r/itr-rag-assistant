@@ -3,3 +3,5 @@ sentence-transformers>=3.0
 pypdf>=5.0
 numpy>=1.26
 streamlit>=1.38
+requests>=2.32
+beautifulsoup4>=4.12
