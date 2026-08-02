@@ -12,5 +12,8 @@ data/raw_html/*
 !data/raw_html/.gitkeep
 data/raw_text/*
 !data/raw_text/.gitkeep
-eval/results.json
+eval/*
+!eval/.gitkeep
 storyline.md
+data/vector_store/*
+!data/vector_store/.gitkeep
