@@ -7,8 +7,7 @@ from government sources, with the source URL and the date that page was captured
 ![The app, before asking](docs/app-home.png)
 
 Built end to end: scraping and corpus cleaning, chunking, embeddings, a vector store,
-retrieval, generation, and a measured evaluation baseline. The interesting parts are
-written up in [`storyline.md`](storyline.md) — what broke, why, and what the fix was.
+retrieval, generation, and a measured evaluation baseline.
 
 ---
 
@@ -72,15 +71,17 @@ python -m src.evaluate                    # retrieval scoring, free, no API call
 
 ## The corpus
 
-Five official pages targeted, four in the index — **8,699 words**, chunked to **150 chunks**
-at 500 characters with 100 overlap.
+The corpus is **not committed** — the pages belong to the Income Tax Department, so
+[`sources.md`](sources.md) carries the URLs and access dates and `python -m src.scrape`
+rebuilds it. After scraping you get five targeted pages, four of them indexed:
+**8,699 words**, chunked to **150 chunks** at 500 characters with 100 overlap.
 
-| Document | Words |
+| Page | Words |
 |---|---:|
-| `salaried-return-applicable.txt` | 4,434 |
-| `itr1-sahaj-faq.txt` | 2,351 |
-| `new-vs-old-regime-faq.txt` | 1,676 |
-| `downloads.txt` | 238 |
+| Salaried individuals — returns, forms, slabs (AY 2026-27) | 4,434 |
+| ITR-1 (Sahaj) filing FAQs | 2,351 |
+| New vs old tax regime FAQs | 1,676 |
+| Downloads / which ITR form applies | 238 |
 
 **Only `incometax.gov.in` / `incometaxindia.gov.in` are indexed.** Aggregator sites
 (ClearTax, Tax2win, …) were used only to sanity-check answers while writing the evaluation
@@ -102,7 +103,8 @@ by reading the files line by line rather than trusting word counts:
   the only thing distinguishing them, leaving what looked like three contradictory copies of
   one table.
 
-Details in [`storyline.md` §8](storyline.md).
+Both were extraction losses rather than visible junk: the word counts looked healthy
+throughout. They were found by reading the output against the cached HTML line by line.
 
 ---
 
@@ -132,7 +134,6 @@ app.py                      Streamlit UI
 | [`src/generate.py`](src/generate.py) | Prompt, call Gemini, return answer **and** sources |
 | [`src/evaluate.py`](src/evaluate.py) | Score retrieval and answers against the eval set |
 | [`app.py`](app.py) | Streamlit front end |
-| [`storyline.md`](storyline.md) | Build log: every failure and its fix |
 
 Three design decisions worth stating, each a fix for a bug that actually happened:
 
@@ -149,9 +150,9 @@ Three design decisions worth stating, each a fix for a bug that actually happene
 
 ## Evaluation
 
-23 hand-written questions in [`eval/eval_questions.json`](eval/eval_questions.json) — 21
-answerable, 2 deliberately **out of corpus** to test whether the system refuses rather than
-invents. Each carries an expected answer, the source document and the source section.
+23 hand-written questions — 21 answerable, 2 deliberately **out of corpus** to test whether
+the system refuses rather than invents. Each carries an expected answer, the source document
+and the source section, which is what makes retrieval scoring automatic.
 
 ### Retrieval — automatic, free to re-run
 
@@ -236,20 +237,17 @@ date. Check the cited source before acting on anything here.
 │   ├── generate.py         prompt + Gemini + citations
 │   ├── evaluate.py         retrieval and answer scoring
 │   └── notebook.ipynb      exploration log (src/*.py is the reproducible path)
-├── eval/
-│   ├── eval_questions.json 23 questions with expected answers and sources
-│   ├── baseline_retrieval.{md,csv}
-│   └── baseline_answers.{json,md}
-├── data/
-│   ├── raw_html/           cached pages exactly as fetched
-│   ├── raw_text/           cleaned corpus (what is indexed)
-│   └── vector_store/       ChromaDB
-├── sources.md              auto-generated provenance table
-└── storyline.md            build log: failures, causes, fixes
+├── scraper.ipynb           driver notebook for the scraper
+├── sources.md              provenance table: URLs + access dates
+├── requirements.txt
+├── .env.example            copy to .env and add your API key(s)
+└── docs/                   screenshots used in this README
 ```
 
-`data/` and `eval/` outputs are gitignored — the pages belong to the Income Tax Department,
-and `sources.md` plus `python -m src.scrape` regenerate them.
+Running the pipeline creates `data/raw_html/`, `data/raw_text/`, `data/vector_store/` and
+the scored outputs in `eval/`. None of that is committed: the source pages are the Income
+Tax Department's, and everything else is derived from them and rebuilt by
+`python -m src.scrape && python -m src.ingest --reset`.
 
 ## Stack
 
